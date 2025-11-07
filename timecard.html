@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Card Calculator - Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .section {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .payment-row:last-child {
+            border-bottom: none;
+        }
+
+        .final-payment {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .final-payment .payment-row {
+            border: none;
+            color: white;
+        }
+
+        .final-payment .result-value {
+            color: white;
+            font-size: 24px;
+        }
+
+        .time-card-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #f5576c;
+        }
+
+        .time-card-info {
+            flex: 1;
+        }
+
+        .time-card-hours {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f5576c;
+            margin-right: 15px;
+        }
+
+        .remove-card-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .remove-card-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Time Card Payment Calculator</h1>
+        <p class="subtitle">Calculate payment after 15% deduction</p>
+        
+        <!-- Hours Calculator Section -->
+        <div class="section">
+            <h2>Calculate Total Hours</h2>
+            
+            <div class="input-group">
+                <label for="yesterdayHours">Yesterday's Total Hours (Optional)</label>
+                <input 
+                    type="number" 
+                    id="yesterdayHours" 
+                    placeholder="0" 
+                    step="0.01"
+                    min="0"
+                    value="0"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="clockInTime">Clock In Time Today</label>
+                <input 
+                    type="time" 
+                    id="clockInTime"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="clockOutTime">Clock Out Time Tonight</label>
+                <input 
+                    type="time" 
+                    id="clockOutTime"
+                >
+            </div>
+
+            <button class="calculate-btn" id="calcHoursBtn">Calculate Total Hours</button>
+
+            <div id="hoursResult" style="display: none;" class="result-box">
+                <div class="result-row">
+                    <span style="color: #666;">Yesterday's Hours:</span>
+                    <span style="font-weight: 700; color: #333;" id="yesterdayDisplay">0 hrs</span>
+                </div>
+                <div class="result-row">
+                    <span style="color: #666;">Today's Hours:</span>
+                    <span style="font-weight: 700; color: #333;" id="todayHoursDisplay">0 hrs</span>
+                </div>
+                <div class="result-row">
+                    <span style="color: #667eea; font-weight: 600;">Total Hours:</span>
+                    <span class="result-value" id="totalHoursCalculated">0 hrs</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Calculator Section -->
+        <div class="section" style="background: #fff4e6;">
+            <h2>Multiple Time Cards</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 14px;">Add multiple time cards to calculate combined total hours</p>
+            
+            <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <h3 style="font-size: 16px; margin-bottom: 10px; color: #333;">Quick Add Hours</h3>
+                <div style="display: flex; gap: 10px; align-items: flex-end;">
+                    <div style="flex: 1;">
+                        <label for="manualHours" style="display: block; margin-bottom: 5px; color: #555; font-weight: 600; font-size: 14px;">Hours</label>
+                        <input 
+                            type="number" 
+                            id="manualHours" 
+                            placeholder="Enter hours" 
+                            step="0.01"
+                            min="0"
+                            style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;"
+                        >
+                    </div>
+                    <button id="addManualCardBtn" style="padding: 10px 20px; background: #f5576c; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap;">Add Card</button>
+                </div>
+            </div>
+            
+            <div id="timeCardsList"></div>
+            
+            <button class="calculate-btn" id="addCardBtn" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">+ Add From Calculator Above</button>
+            
+            <div id="combinedResult" style="display: none;" class="result-box">
+                <div class="result-row">
+                    <span style="color: #666;">Number of Cards:</span>
+                    <span style="font-weight: 700; color: #333;" id="cardCountDisplay">0</span>
+                </div>
+                <div class="result-row">
+                    <span style="color: #f5576c; font-weight: 600;">Combined Total Hours:</span>
+                    <span class="result-value" style="color: #f5576c;" id="combinedHoursDisplay">0 hrs</span>
+                </div>
+            </div>
+            
+            <button class="calculate-btn" id="clearCardsBtn" style="background: #dc3545; display: none; margin-top: 10px;">Clear All Cards</button>
+        </div>
+
+        <!-- Payment Calculator Section -->
+        <div class="section" style="background: #f0f0f0;">
+            <h2>Calculate Payment</h2>
+        
+            <div class="input-group">
+                <label for="totalHours">Total Hours Worked</label>
+                <input 
+                    type="number" 
+                    id="totalHours" 
+                    placeholder="Enter hours (e.g., 40)" 
+                    step="0.01"
+                    min="0"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="hourlyRate">Hourly Rate ($)</label>
+                <input 
+                    type="number" 
+                    id="hourlyRate" 
+                    placeholder="Enter hourly rate (e.g., 15.00)" 
+                    step="0.01"
+                    min="0"
+                >
+            </div>
+
+            <button class="calculate-btn" id="calcPayBtn">Calculate Payment</button>
+
+            <div class="results" id="results" style="display: none;">
+                <div class="payment-row">
+                    <span style="color: #666; font-weight: 500;">Total Hours Worked:</span>
+                    <span style="font-weight: 700; color: #333; font-size: 18px;" id="totalDisplay">0 hrs</span>
+                </div>
+                <div class="payment-row">
+                    <span style="color: #666; font-weight: 500;">Hourly Rate:</span>
+                    <span style="font-weight: 700; color: #333; font-size: 18px;" id="rateDisplay">$0.00</span>
+                </div>
+                <div class="payment-row">
+                    <span style="color: #666; font-weight: 500;">Gross Pay (100%):</span>
+                    <span style="font-weight: 700; color: #333; font-size: 18px;" id="grossDisplay">$0.00</span>
+                </div>
+                <div class="payment-row">
+                    <span style="color: #666; font-weight: 500;">15% Deduction:</span>
+                    <span style="font-weight: 700; color: #333; font-size: 18px;" id="deductionDisplay">$0.00</span>
+                </div>
+                <div class="final-payment">
+                    <div class="payment-row">
+                        <span style="font-weight: 600;">Amount You Owe:</span>
+                        <span class="result-value" id="finalDisplay">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get button references
+        const calcHoursBtn = document.getElementById('calcHoursBtn');
+        const calcPayBtn = document.getElementById('calcPayBtn');
+        const addCardBtn = document.getElementById('addCardBtn');
+        const addManualCardBtn = document.getElementById('addManualCardBtn');
+        const clearCardsBtn = document.getElementById('clearCardsBtn');
+
+        // Store time cards
+        let timeCards = [];
+
+        // Add click event listener to hours button
+        calcHoursBtn.addEventListener('click', function() {
+            console.log('Button clicked!');
+            calculateTotalHours();
+        });
+
+        // Add click event listener to payment button
+        calcPayBtn.addEventListener('click', function() {
+            console.log('Payment button clicked!');
+            calculatePayment();
+        });
+
+        // Add click event listener to add card button
+        addCardBtn.addEventListener('click', function() {
+            console.log('Add card button clicked!');
+            addTimeCard();
+        });
+
+        // Add click event listener to manual add card button
+        addManualCardBtn.addEventListener('click', function() {
+            console.log('Add manual card button clicked!');
+            addManualCard();
+        });
+
+        // Add click event listener to clear cards button
+        clearCardsBtn.addEventListener('click', function() {
+            console.log('Clear cards button clicked!');
+            clearAllCards();
+        });
+
+        // Allow Enter key to add manual card
+        document.getElementById('manualHours').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addManualCard();
+            }
+        });
+
+        function calculateTotalHours() {
+            console.log('calculateTotalHours function called');
+            
+            const yesterdayHours = parseFloat(document.getElementById('yesterdayHours').value) || 0;
+            const clockInTime = document.getElementById('clockInTime').value;
+            const clockOutTime = document.getElementById('clockOutTime').value;
+
+            console.log('Yesterday hours:', yesterdayHours);
+            console.log('Clock in:', clockInTime);
+            console.log('Clock out:', clockOutTime);
+
+            // Validate time inputs
+            if (!clockInTime || !clockOutTime) {
+                alert('Please enter both clock in and clock out times');
+                return;
+            }
+
+            // Calculate today's hours
+            const [inHour, inMin] = clockInTime.split(':').map(Number);
+            const [outHour, outMin] = clockOutTime.split(':').map(Number);
+            
+            let todayHours = (outHour + outMin/60) - (inHour + inMin/60);
+            
+            // Handle overnight shifts
+            if (todayHours < 0) {
+                todayHours += 24;
+            }
+
+            // Calculate total hours
+            const totalHours = yesterdayHours + todayHours;
+
+            console.log('Today hours:', todayHours);
+            console.log('Total hours:', totalHours);
+
+            // Display results
+            document.getElementById('yesterdayDisplay').textContent = yesterdayHours.toFixed(2) + ' hrs';
+            document.getElementById('todayHoursDisplay').textContent = todayHours.toFixed(2) + ' hrs';
+            document.getElementById('totalHoursCalculated').textContent = totalHours.toFixed(2) + ' hrs';
+            document.getElementById('hoursResult').style.display = 'block';
+
+            // Auto-fill the total hours in the payment calculator
+            document.getElementById('totalHours').value = totalHours.toFixed(2);
+        }
+
+        function addManualCard() {
+            const manualHours = parseFloat(document.getElementById('manualHours').value);
+            
+            if (isNaN(manualHours) || manualHours <= 0) {
+                alert('Please enter a valid number of hours');
+                return;
+            }
+
+            // Create time card object
+            const card = {
+                id: Date.now(),
+                totalHours: manualHours,
+                yesterdayHours: 0,
+                clockIn: '',
+                clockOut: '',
+                manualEntry: true
+            };
+
+            timeCards.push(card);
+            console.log('Time cards:', timeCards);
+
+            renderTimeCards();
+            updateCombinedTotal();
+
+            // Clear the manual input
+            document.getElementById('manualHours').value = '';
+        }
+
+        function addTimeCard() {
+            const totalHours = parseFloat(document.getElementById('totalHours').value);
+            
+            if (isNaN(totalHours) || totalHours <= 0) {
+                alert('Please calculate total hours first or enter a valid number in the Total Hours field');
+                return;
+            }
+
+            // Get the calculated breakdown if available
+            const yesterdayHours = parseFloat(document.getElementById('yesterdayHours').value) || 0;
+            const clockIn = document.getElementById('clockInTime').value;
+            const clockOut = document.getElementById('clockOutTime').value;
+
+            // Create time card object
+            const card = {
+                id: Date.now(),
+                totalHours: totalHours,
+                yesterdayHours: yesterdayHours,
+                clockIn: clockIn,
+                clockOut: clockOut
+            };
+
+            timeCards.push(card);
+            console.log('Time cards:', timeCards);
+
+            renderTimeCards();
+            updateCombinedTotal();
+
+            // Clear the form
+            document.getElementById('yesterdayHours').value = '0';
+            document.getElementById('clockInTime').value = '';
+            document.getElementById('clockOutTime').value = '';
+            document.getElementById('totalHours').value = '';
+            document.getElementById('hoursResult').style.display = 'none';
+        }
+
+        function removeTimeCard(cardId) {
+            timeCards = timeCards.filter(card => card.id !== cardId);
+            renderTimeCards();
+            updateCombinedTotal();
+        }
+
+        function clearAllCards() {
+            if (confirm('Are you sure you want to clear all time cards?')) {
+                timeCards = [];
+                renderTimeCards();
+                updateCombinedTotal();
+            }
+        }
+
+        function renderTimeCards() {
+            const container = document.getElementById('timeCardsList');
+            
+            if (timeCards.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No time cards added yet</p>';
+                document.getElementById('clearCardsBtn').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('clearCardsBtn').style.display = 'block';
+
+            container.innerHTML = timeCards.map((card, index) => `
+                <div class="time-card-item">
+                    <div class="time-card-info">
+                        <strong>Card ${index + 1}</strong><br>
+                        <small style="color: #666;">
+                            ${card.manualEntry ? 'Manual entry' : 
+                              (card.yesterdayHours > 0 ? `Yesterday: ${card.yesterdayHours.toFixed(2)} hrs | ` : '') +
+                              (card.clockIn && card.clockOut ? `Today: ${card.clockIn} - ${card.clockOut}` : 'Direct entry')}
+                        </small>
+                    </div>
+                    <span class="time-card-hours">${card.totalHours.toFixed(2)} hrs</span>
+                    <button class="remove-card-btn" onclick="removeTimeCard(${card.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function updateCombinedTotal() {
+            if (timeCards.length === 0) {
+                document.getElementById('combinedResult').style.display = 'none';
+                return;
+            }
+
+            const combinedHours = timeCards.reduce((sum, card) => sum + card.totalHours, 0);
+            
+            document.getElementById('cardCountDisplay').textContent = timeCards.length;
+            document.getElementById('combinedHoursDisplay').textContent = combinedHours.toFixed(2) + ' hrs';
+            document.getElementById('combinedResult').style.display = 'block';
+
+            // Auto-fill combined total into payment calculator
+            document.getElementById('totalHours').value = combinedHours.toFixed(2);
+        }
+
+        function calculatePayment() {
+            console.log('calculatePayment function called');
+            
+            const totalHours = parseFloat(document.getElementById('totalHours').value);
+            const hourlyRate = parseFloat(document.getElementById('hourlyRate').value);
+            
+            console.log('Total hours:', totalHours);
+            console.log('Hourly rate:', hourlyRate);
+            
+            // Validate input
+            if (isNaN(totalHours) || totalHours < 0) {
+                alert('Please enter a valid number of hours');
+                return;
+            }
+
+            if (isNaN(hourlyRate) || hourlyRate < 0) {
+                alert('Please enter a valid hourly rate');
+                return;
+            }
+
+            // Calculate payments
+            const grossPay = totalHours * hourlyRate;
+            const deduction = grossPay * 0.15;
+            const finalPayment = grossPay - deduction;
+
+            console.log('Gross pay:', grossPay);
+            console.log('Deduction:', deduction);
+            console.log('Final payment:', finalPayment);
+
+            // Display results
+            document.getElementById('totalDisplay').textContent = totalHours.toFixed(2) + ' hrs';
+            document.getElementById('rateDisplay').textContent = '$' + hourlyRate.toFixed(2) + '/hr';
+            document.getElementById('grossDisplay').textContent = '$' + grossPay.toFixed(2);
+            document.getElementById('deductionDisplay').textContent = '$' + deduction.toFixed(2);
+            document.getElementById('finalDisplay').textContent = '$' + finalPayment.toFixed(2);
+
+            // Show results section
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // Initialize
+        renderTimeCards();
+    </script>
+</body>
+</html>
